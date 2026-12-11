@@ -3,6 +3,48 @@ import { hashBase, filterNew } from './dedupe.js';
 import { normalizeMerchant } from './normalize.js';
 import { categorize, categoryIdByName } from './categorize.js';
 
+const ISSUER_HINTS = [
+  { re: /ישראכרט|isracard/i, hint: 'isracard' },
+  { re: /מקס|max|ויזה/i, hint: 'max' },
+  { re: /כאל|cal\b|כ\.א\.ל/i, hint: 'cal' },
+  { re: /אמריקן|amex/i, hint: 'amex' },
+];
+
+// Transfers imported before their card account existed stay unlinked —
+// re-resolve by description whenever accounts change or new data lands.
+export async function relinkTransfers(userId) {
+  const { data: unlinked, error } = await supabase
+    .from('transactions')
+    .select('id, merchant_raw')
+    .eq('user_id', userId)
+    .eq('kind', 'transfer')
+    .is('counterparty_account_id', null);
+  if (error) throw error;
+  if (!unlinked?.length) return 0;
+
+  const { data: cards } = await supabase
+    .from('accounts')
+    .select('id, name, institution')
+    .eq('user_id', userId)
+    .in('type', ['credit_card', 'payment_app']);
+  if (!cards?.length) return 0;
+
+  let linked = 0;
+  for (const t of unlinked) {
+    const issuer = ISSUER_HINTS.find((i) => i.re.test(t.merchant_raw || ''));
+    if (!issuer) continue;
+    const h = issuer.hint.toLowerCase();
+    const card = cards.find((a) =>
+      [a.name, a.institution].filter(Boolean).some((n) => n.toLowerCase().includes(h))
+    );
+    if (!card) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await supabase.from('transactions').update({ counterparty_account_id: card.id }).eq('id', t.id);
+    linked += 1;
+  }
+  return linked;
+}
+
 // Source-agnostic ingestion. Rows are NormalizedTransactions:
 // { date, description, amount_original, amount_base, currency, kind,
 //   installment_current?, installment_total?, category_name?, card_last4?,
@@ -74,9 +116,10 @@ export async function ingestTransactions({ userId, accountId, accountCurrency, r
     });
   }
 
-  if (!prepared.length) return { inserted: 0, skipped: hashed.length };
-
-  const { data, error } = await supabase.from('transactions').insert(prepared).select('id');
-  if (error) throw error;
-  return { inserted: data.length, skipped: hashed.length - fresh.length };
+  if (prepared.length) {
+    const { data, error } = await supabase.from('transactions').insert(prepared).select('id');
+    if (error) throw error;
+    return { inserted: data.length, skipped: hashed.length - fresh.length };
+  }
+  return { inserted: 0, skipped: hashed.length };
 }

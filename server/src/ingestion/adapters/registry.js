@@ -71,7 +71,11 @@ export async function detectAndParse(filename, buffer) {
     return rows;
   }
 
-  if (ext === 'xlsx' || ext === 'xls') {
+  if (ext === 'xls') {
+    throw new Error('Old .xls format isn\'t supported — export as .xlsx or .csv instead');
+  }
+
+  if (ext === 'xlsx') {
     return parseWorkbook(buffer);
   }
 

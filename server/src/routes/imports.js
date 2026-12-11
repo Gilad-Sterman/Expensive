@@ -3,7 +3,7 @@ import multer from 'multer';
 import { supabase } from '../db.js';
 import { badRequest } from '../middleware/error.js';
 import { detectAndParse } from '../ingestion/adapters/registry.js';
-import { ingestTransactions } from '../ingestion/pipeline.js';
+import { ingestTransactions, relinkTransfers } from '../ingestion/pipeline.js';
 
 const router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
@@ -59,7 +59,8 @@ router.post('/', upload.single('file'), async (req, res, next) => {
         rows,
         source: effectiveSource,
       });
-      console.log(`[imports] done: ${result.inserted} inserted, ${result.skipped} dupes skipped`);
+      const relinked = await relinkTransfers(req.user.id);
+      console.log(`[imports] done: ${result.inserted} inserted, ${result.skipped} dupes skipped, ${relinked} transfers linked`);
       await supabase
         .from('imports')
         .update({
