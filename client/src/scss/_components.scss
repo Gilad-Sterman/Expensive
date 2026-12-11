@@ -1,0 +1,101 @@
+.card {
+  @include card;
+  padding: $sp-4;
+
+  &--list { padding: 0; overflow: hidden; }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $sp-2;
+  padding: $sp-3 $sp-4;
+  border: 1px solid $surface-3;
+  border-radius: $radius-md;
+  background: $surface-1;
+  color: $ink-1;
+  font-weight: 600;
+  font-size: $fs-sm;
+  cursor: pointer;
+
+  &:hover { background: $surface-2; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &:focus-visible { @include focus-ring; }
+
+  &--primary {
+    background: $accent;
+    border-color: $accent;
+    color: #fff;
+    &:hover { background: #1d4ed8; }
+  }
+
+  &--ghost {
+    border-color: transparent;
+    background: transparent;
+    color: $ink-2;
+    &:hover { color: $ink-1; background: $surface-2; }
+  }
+}
+
+.chip {
+  padding: $sp-1 $sp-3;
+  border-radius: $radius-full;
+  border: 1px solid $surface-3;
+  background: $surface-2;
+  font-size: $fs-xs;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &--active { background: $accent; border-color: $accent; color: #fff; }
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $sp-2;
+}
+
+input, select {
+  width: 100%;
+  padding: $sp-3;
+  border: 1px solid $surface-3;
+  border-radius: $radius-md;
+  background: $surface-1;
+
+  &:focus { @include focus-ring; border-color: $accent; }
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $sp-3;
+
+  @include respond(desktop) { grid-template-columns: repeat(4, 1fr); }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-1;
+
+  &__label { font-size: $fs-xs; font-weight: 600; color: $ink-3; text-transform: uppercase; letter-spacing: 0.04em; }
+  &__value { font-size: $fs-xl; font-weight: 700; font-variant-numeric: tabular-nums; }
+  &__hint { font-size: $fs-xs; color: $ink-3; }
+}
+
+.empty {
+  @include card;
+  padding: $sp-8 $sp-5;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $sp-3;
+
+  p { color: $ink-2; max-width: 42ch; }
+}
+
+.form-error { color: $negative; font-size: $fs-sm; }
+.form-note { color: $ink-2; font-size: $fs-sm; }

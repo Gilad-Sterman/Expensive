@@ -1,0 +1,60 @@
+// Design tokens — semantic roles, not raw colors.
+// "Calm financial clarity": neutral surfaces, restrained color,
+// green reserved for income/savings, red only for warnings.
+
+// Surfaces
+$surface-0: #f6f7f9;   // app background
+$surface-1: #ffffff;   // cards
+$surface-2: #eef0f4;   // inset tracks, chips
+$surface-3: #e2e6ec;   // borders
+
+// Ink (text)
+$ink-1: #111827;       // primary
+$ink-2: #4b5563;       // secondary
+$ink-3: #9ca3af;       // muted/hints
+
+// Accent + semantics
+$accent: #2563eb;      // primary actions
+$accent-soft: #dbeafe;
+$positive: #16a34a;    // income, savings, "money found"
+$positive-soft: #dcfce7;
+$negative: #dc2626;    // over-budget, warnings only
+$negative-soft: #fee2e2;
+$warning: #d97706;
+$warning-soft: #fef3c7;
+
+// Category palette (stable hues for categories/charts)
+$cat-palette: #f59e0b, #3b82f6, #8b5cf6, #ec4899, #14b8a6, #ef4444,
+  #a855f7, #06b6d4, #f97316, #22c55e, #64748b, #9ca3af;
+
+// Type
+$font-stack: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  'Helvetica Neue', Arial, sans-serif;
+$font-mono: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+$fs-xs: 0.75rem;
+$fs-sm: 0.875rem;
+$fs-md: 1rem;
+$fs-lg: 1.25rem;
+$fs-xl: 1.5rem;
+$fs-2xl: 2rem;
+
+// Spacing (4px scale)
+$sp-1: 0.25rem;
+$sp-2: 0.5rem;
+$sp-3: 0.75rem;
+$sp-4: 1rem;
+$sp-5: 1.5rem;
+$sp-6: 2rem;
+$sp-8: 3rem;
+
+// Shape
+$radius-sm: 6px;
+$radius-md: 10px;
+$radius-lg: 16px;
+$radius-full: 999px;
+
+$shadow-1: 0 1px 2px rgb(17 24 39 / 6%);
+$shadow-2: 0 4px 16px rgb(17 24 39 / 10%);
+
+$nav-height: 60px;
+$page-max: 920px;

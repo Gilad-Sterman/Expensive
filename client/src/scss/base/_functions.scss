@@ -1,0 +1,6 @@
+@use 'sass:list';
+
+// Deterministic category hue from the palette by index.
+@function cat-color($i) {
+  @return list.nth($cat-palette, ($i % list.length($cat-palette)) + 1);
+}

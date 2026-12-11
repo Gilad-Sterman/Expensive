@@ -1,0 +1,16 @@
+h1 { font-size: $fs-2xl; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: $fs-xl; font-weight: 650; letter-spacing: -0.01em; }
+h3 { font-size: $fs-lg; font-weight: 600; }
+h4 { font-size: $fs-md; font-weight: 600; }
+
+.muted { color: $ink-3; font-size: $fs-sm; }
+.muted-link { color: $ink-2; font-size: $fs-sm; &:hover { color: $accent; } }
+
+// Money is always tabular — digits align in lists and tables.
+.money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--income { color: $positive; }
+}

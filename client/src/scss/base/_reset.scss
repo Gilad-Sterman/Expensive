@@ -1,0 +1,19 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body, h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+body {
+  background: $surface-0;
+  color: $ink-1;
+  font-family: $font-stack;
+  font-size: $fs-md;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select { font: inherit; color: inherit; }
+a { color: $accent; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+#root { min-height: 100dvh; }

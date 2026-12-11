@@ -1,0 +1,244 @@
+// Screen-specific styles
+
+.auth-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: $sp-4;
+}
+
+.auth-card, .onboarding {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: $sp-3;
+  padding: $sp-6;
+
+  h1 { text-align: center; }
+  .muted { text-align: center; }
+}
+
+.onboarding {
+  max-width: 520px;
+
+  &__result {
+    display: flex;
+    flex-direction: column;
+    gap: $sp-3;
+    text-align: center;
+  }
+}
+
+.filter-bar {
+  display: flex;
+  gap: $sp-2;
+
+  input { flex: 2; }
+  select { flex: 1; }
+}
+
+.txn-row {
+  display: flex;
+  align-items: center;
+  gap: $sp-3;
+  padding: $sp-3 $sp-4;
+
+  & + & { border-top: 1px solid $surface-2; }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__merchant { font-weight: 600; @include truncate; }
+  &__meta { font-size: $fs-xs; color: $ink-3; }
+
+  &__cat {
+    width: auto;
+    max-width: 140px;
+    padding: $sp-1 $sp-2;
+    font-size: $fs-xs;
+  }
+}
+
+.insight {
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: $sp-3;
+    margin-bottom: $sp-2;
+  }
+
+  &__savings {
+    color: $positive;
+    font-weight: 700;
+    font-size: $fs-sm;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $sp-2;
+    margin-top: $sp-3;
+  }
+
+  &__badge { font-size: $fs-xs; color: $positive; font-weight: 700; }
+
+  &--acted { opacity: 0.75; }
+
+  p { color: $ink-2; font-size: $fs-sm; }
+}
+
+.insight-teaser {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $sp-3;
+  color: $ink-1;
+
+  &:hover { border-color: $accent; }
+}
+
+.cat-bar {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) 1fr auto;
+  align-items: center;
+  gap: $sp-3;
+  padding: $sp-2 0;
+
+  & + & { border-top: 1px solid $surface-2; }
+
+  &__name { font-size: $fs-sm; font-weight: 500; @include truncate; }
+
+  &__track {
+    height: 8px;
+    border-radius: $radius-full;
+    background: $surface-2;
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    background: $accent;
+    border-radius: $radius-full;
+
+    &--over { background: $negative; }
+  }
+}
+
+.budget-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) 1fr auto;
+  align-items: center;
+  gap: $sp-3;
+  padding: $sp-3 $sp-4;
+
+  & + & { border-top: 1px solid $surface-2; }
+
+  &__name {
+    font-weight: 600;
+    font-size: $fs-sm;
+    border-left: 3px solid transparent;
+    padding-left: $sp-2;
+  }
+
+  &__bar {
+    height: 8px;
+    border-radius: $radius-full;
+    background: $surface-2;
+    overflow: hidden;
+  }
+
+  &__nums {
+    display: flex;
+    align-items: center;
+    gap: $sp-1;
+    font-size: $fs-sm;
+
+    input { width: 80px; padding: $sp-1 $sp-2; text-align: right; }
+  }
+}
+
+.import-form {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-3;
+}
+
+.import-status {
+  font-size: $fs-xs;
+  font-weight: 600;
+
+  &--done { color: $positive; }
+  &--failed { color: $negative; }
+  &--processing { color: $warning; }
+}
+
+// Quick-add bottom sheet
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(17 24 39 / 40%);
+  display: flex;
+  align-items: flex-end;
+  z-index: 40;
+
+  @include respond(desktop) { align-items: center; justify-content: center; }
+}
+
+.sheet {
+  background: $surface-1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  border-radius: $radius-lg $radius-lg 0 0;
+  padding: $sp-5;
+  padding-bottom: calc(#{$sp-5} + env(safe-area-inset-bottom));
+
+  @include respond(desktop) { border-radius: $radius-lg; }
+}
+
+.quick-add-options {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-2;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $sp-1;
+    padding: $sp-4;
+    border: 1px solid $surface-3;
+    border-radius: $radius-md;
+    background: $surface-1;
+    text-align: start;
+    cursor: pointer;
+
+    span { font-size: $fs-sm; color: $ink-3; }
+    &:hover { border-color: $accent; }
+  }
+}
+
+.quick-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-3;
+
+  .amount-input {
+    font-size: $fs-2xl;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sheet-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: $sp-2;
+}

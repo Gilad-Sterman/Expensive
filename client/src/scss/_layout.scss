@@ -1,0 +1,116 @@
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+}
+
+.page {
+  flex: 1;
+  padding: $sp-5 $sp-4 calc(#{$nav-height} + #{$sp-5});
+  max-width: $page-max;
+  margin: 0 auto;
+  width: 100%;
+}
+
+// Desktop sidebar
+.side-nav {
+  display: none;
+
+  @include respond(desktop) {
+    display: flex;
+    flex-direction: column;
+    gap: $sp-1;
+    width: 220px;
+    padding: $sp-5 $sp-3;
+    border-right: 1px solid $surface-3;
+    background: $surface-1;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+
+    .brand {
+      font-weight: 800;
+      font-size: $fs-lg;
+      letter-spacing: -0.02em;
+      padding: 0 $sp-3 $sp-5;
+    }
+
+    .nav-link {
+      padding: $sp-3;
+      border-radius: $radius-md;
+      color: $ink-2;
+      font-weight: 500;
+
+      &:hover { background: $surface-2; }
+      &.active { background: $accent-soft; color: $accent; }
+    }
+  }
+}
+
+// Mobile bottom nav — tabs + prominent center quick-add
+.bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  height: $nav-height;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: $surface-1;
+  border-top: 1px solid $surface-3;
+  padding-bottom: env(safe-area-inset-bottom);
+
+  @include respond(desktop) { display: none; }
+
+  &__link {
+    font-size: $fs-xs;
+    color: $ink-3;
+    font-weight: 600;
+    padding: $sp-2;
+
+    &.active { color: $accent; }
+  }
+}
+
+.quick-add-btn {
+  width: 52px;
+  height: 52px;
+  margin-top: -$sp-5;
+  border-radius: $radius-full;
+  border: none;
+  background: $accent;
+  color: #fff;
+  font-size: $fs-xl;
+  font-weight: 600;
+  box-shadow: $shadow-2;
+  cursor: pointer;
+
+  &:focus-visible { @include focus-ring; }
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-5;
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $sp-3;
+  }
+}
+
+section { display: flex; flex-direction: column; gap: $sp-3; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.page-loading {
+  display: grid;
+  place-items: center;
+  min-height: 50dvh;
+  color: $ink-3;
+}
