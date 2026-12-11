@@ -44,8 +44,10 @@ router.post('/', upload.single('file'), async (req, res, next) => {
       .single();
     if (impErr) throw impErr;
 
+    console.log(`[imports] "${req.file.originalname}" → account ${account_id} (${account.type})`);
     try {
       const rows = await detectAndParse(req.file.originalname, req.file.buffer);
+      console.log(`[imports] parsed ${rows.length} rows`);
       const result = await ingestTransactions({
         userId: req.user.id,
         accountId: account_id,
@@ -53,6 +55,7 @@ router.post('/', upload.single('file'), async (req, res, next) => {
         rows,
         source: source_type,
       });
+      console.log(`[imports] done: ${result.inserted} inserted, ${result.skipped} dupes skipped`);
       await supabase
         .from('imports')
         .update({
@@ -64,6 +67,7 @@ router.post('/', upload.single('file'), async (req, res, next) => {
         .eq('id', importRow.id);
       res.json({ data: { import_id: importRow.id, parsed: rows.length, ...result } });
     } catch (parseErr) {
+      console.error(`[imports] failed for "${req.file.originalname}":`, parseErr.message);
       await supabase
         .from('imports')
         .update({ status: 'failed', error: { message: parseErr.message } })

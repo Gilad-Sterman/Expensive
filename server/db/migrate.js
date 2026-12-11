@@ -3,10 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { createClient } from '@supabase/supabase-js';
 
-const { DB_URL, DB_PASSWORD } = process.env;
-if (!DB_URL || !DB_PASSWORD) {
-  console.error('migrate: need DB_URL and DB_PASSWORD in server/.env');
+const { DB_URL, DB_PASSWORD, SUPABASE_SECRET } = process.env;
+if (!DB_URL || !DB_PASSWORD || !SUPABASE_SECRET) {
+  console.error('migrate: need DB_URL, DB_PASSWORD and SUPABASE_SECRET in server/.env');
   process.exit(1);
 }
 
@@ -94,6 +95,26 @@ async function seedCategories() {
   console.log(`seed: ${CATEGORIES.length} top-level categories (+children) created`);
 }
 
+async function ensureBuckets() {
+  const sb = createClient(DB_URL, SUPABASE_SECRET, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: buckets, error } = await sb.storage.listBuckets();
+  if (error) throw error;
+  // Keep the bucket permissive — file-type validation lives in the API layer
+  // (multer fileFilter), where failures produce readable errors.
+  const opts = { public: false, fileSizeLimit: 10 * 1024 * 1024, allowedMimeTypes: null };
+  if (!buckets.some((b) => b.name === 'receipts')) {
+    const { error: cErr } = await sb.storage.createBucket('receipts', opts);
+    if (cErr) throw cErr;
+    console.log('bucket "receipts" created (private)');
+  } else {
+    const { error: uErr } = await sb.storage.updateBucket('receipts', opts);
+    if (uErr) throw uErr;
+    console.log('bucket "receipts" already exists (config synced)');
+  }
+}
+
 async function main() {
   const schemaPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'schema.sql');
   const sql = fs.readFileSync(schemaPath, 'utf8');
@@ -110,6 +131,7 @@ async function main() {
   } finally {
     await client.end();
   }
+  await ensureBuckets();
 }
 
 main().catch((err) => {

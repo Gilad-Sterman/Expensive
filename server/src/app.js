@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { errorHandler } from './middleware/error.js';
+import { requestLogger } from './middleware/logger.js';
 import { requireAuth } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
 import accountRoutes from './routes/accounts.js';
@@ -21,6 +22,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
+app.use(requestLogger);
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 

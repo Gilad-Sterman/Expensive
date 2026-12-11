@@ -1,8 +1,10 @@
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, _next) {
   const status = err.status || 500;
+  const msg = err.message || 'Internal server error';
   if (status >= 500) console.error(`[error] ${req.method} ${req.path}:`, err);
-  res.status(status).json({ error: err.message || 'Internal server error' });
+  else console.log(`[warn] ${req.method} ${req.path} → ${status}: ${msg}`);
+  res.status(status).json({ error: msg });
 }
 
 export function badRequest(res, message) {

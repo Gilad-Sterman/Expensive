@@ -93,7 +93,7 @@ export default function ImportCenter() {
 
       <div className="card import-form">
         <h3>Upload a receipt</h3>
-        <ReceiptUpload onDone={() => setMsg('Receipt saved — parsing coming soon')} />
+        <ReceiptUpload />
       </div>
 
       {imports.length === 0 ? (
@@ -119,10 +119,14 @@ export default function ImportCenter() {
   );
 }
 
-function ReceiptUpload({ onDone }) {
+function ReceiptUpload() {
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
+  const [list, setList] = useState([]);
+
+  const refresh = () => api.get('/receipts').then(({ data }) => setList(data.data)).catch(() => {});
+  useEffect(() => { refresh(); }, []);
 
   const upload = async () => {
     setBusy(true);
@@ -130,9 +134,9 @@ function ReceiptUpload({ onDone }) {
     try {
       const form = new FormData();
       form.append('file', file);
-      await api.post('/receipts', form);
+      const { data } = await api.post('/receipts', form);
       setFile(null);
-      onDone?.();
+      setList((l) => [data.data, ...l]);
     } catch (e) {
       setErr(e.response?.data?.error || e.message);
     } finally {
@@ -148,6 +152,22 @@ function ReceiptUpload({ onDone }) {
         {busy ? 'Uploading…' : 'Upload receipt'}
       </button>
       {err && <p className="form-error">{err}</p>}
+
+      {list.length > 0 && (
+        <div className="receipt-list">
+          {list.map((r) => (
+            <div key={r.id} className="txn-row">
+              <div className="txn-row__main">
+                <span className="txn-row__merchant">Receipt</span>
+                <span className="txn-row__meta">{new Date(r.created_at).toLocaleString()}</span>
+              </div>
+              <span className={`import-status import-status--${r.ocr_status === 'done' ? 'done' : 'processing'}`}>
+                {r.ocr_status}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }
