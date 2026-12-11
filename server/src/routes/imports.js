@@ -37,9 +37,13 @@ router.post('/', upload.single('file'), async (req, res, next) => {
       .maybeSingle();
     if (!account) return badRequest(res, 'unknown account');
 
+    // Source derives from the account type — a bank account's file is a bank
+    // statement regardless of what the client labeled it.
+    const effectiveSource = account.type === 'bank' ? 'bank_statement' : source_type;
+
     const { data: importRow, error: impErr } = await supabase
       .from('imports')
-      .insert({ user_id: req.user.id, account_id, source_type, filename: req.file.originalname, status: 'processing' })
+      .insert({ user_id: req.user.id, account_id, source_type: effectiveSource, filename: req.file.originalname, status: 'processing' })
       .select()
       .single();
     if (impErr) throw impErr;
@@ -53,7 +57,7 @@ router.post('/', upload.single('file'), async (req, res, next) => {
         accountId: account_id,
         accountCurrency: account.currency,
         rows,
-        source: source_type,
+        source: effectiveSource,
       });
       console.log(`[imports] done: ${result.inserted} inserted, ${result.skipped} dupes skipped`);
       await supabase

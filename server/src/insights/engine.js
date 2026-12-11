@@ -4,8 +4,9 @@ import { detectPriceCreep } from './detectors/priceCreep.js';
 import { detectSmallLeakage } from './detectors/leakage.js';
 import { detectFees } from './detectors/fees.js';
 import { detectCashLeakage } from './detectors/cashLeakage.js';
+import { detectCoverage } from './detectors/coverage.js';
 
-const DETECTORS = [detectRecurring, detectPriceCreep, detectSmallLeakage, detectFees, detectCashLeakage];
+const DETECTORS = [detectRecurring, detectPriceCreep, detectSmallLeakage, detectFees, detectCashLeakage, detectCoverage];
 
 // Deterministic detectors emit InsightCandidates { dedupe_key, type, title,
 // body, estimated_annual_savings, evidence }. dedupe_key makes reruns idempotent.

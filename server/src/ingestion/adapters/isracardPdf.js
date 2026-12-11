@@ -1,5 +1,3 @@
-import { PDFParse } from 'pdf-parse';
-
 // Isracard (ישראכרט) statement PDFs. Text comes out flattened but regular:
 //   DD/MM/YY[\t<type letter>]\tMERCHANT
 //   CITY / store detail
@@ -7,7 +5,8 @@ import { PDFParse } from 'pdf-parse';
 //          or orig \t ₪ \t charged
 // Plus separate ATM-fee lines and daily סה"כ subtotals we skip.
 export function looksLikeIsracard(text) {
-  return /ישראכרט|isracard/i.test(text);
+  // Bank statements mention ישראכרט in movement rows — sniff issuer markers instead.
+  return /isracard\.co\.il|קבוצת\s*ישראכרט|כרטיס\s*שמסתיים\s*בספרות/.test(text);
 }
 
 const DATE_LINE = /^(\d{2}\/\d{2}\/\d{2})\t/;
@@ -104,13 +103,9 @@ export function parseIsracardText(text) {
   return [...out, ...atmFees];
 }
 
-export async function parseIsracardPdf(buffer) {
-  const parser = new PDFParse({ data: buffer });
-  const { text } = await parser.getText();
-  if (!looksLikeIsracard(text)) {
-    throw new Error('PDF not recognized as an Isracard statement');
-  }
+// Registry extracts the text once and dispatches on looksLike* sniffers.
+export function parseIsracardPdfText(text) {
   const rows = parseIsracardText(text);
-  if (!rows.length) throw new Error('No transactions found in PDF');
+  if (!rows.length) throw new Error('No transactions found in Isracard PDF');
   return rows;
 }

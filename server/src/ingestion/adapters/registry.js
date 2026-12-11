@@ -1,8 +1,10 @@
 import Papa from 'papaparse';
 import readXlsxFile from 'read-excel-file/node';
+import { PDFParse } from 'pdf-parse';
 import { mapRows } from './columnMap.js';
 import { isMaxHeaders, findMaxHeaderRow, parseMaxRows } from './max.js';
-import { parseIsracardPdf } from './isracardPdf.js';
+import { looksLikeIsracard, parseIsracardPdfText } from './isracardPdf.js';
+import { looksLikeBankMovements, parseBankMovementsText } from './mizrahiPdf.js';
 
 // Format detection → parser dispatch. Known issuers get dedicated parsers;
 // anything else falls to the generic column-mapper, then (later) AI.
@@ -74,7 +76,10 @@ export async function detectAndParse(filename, buffer) {
   }
 
   if (ext === 'pdf') {
-    return parseIsracardPdf(buffer); // detects issuer internally; more issuers to come
+    const { text } = await new PDFParse({ data: buffer }).getText();
+    if (looksLikeBankMovements(text)) return parseBankMovementsText(text);
+    if (looksLikeIsracard(text)) return parseIsracardPdfText(text);
+    throw new Error('Unrecognized PDF format (supported: Isracard card statements, bank movements)');
   }
 
   throw new Error(`Unsupported file type: ${ext || filename}`);

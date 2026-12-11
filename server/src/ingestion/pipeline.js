@@ -24,6 +24,24 @@ export async function ingestTransactions({ userId, accountId, accountCurrency, r
 
   const fresh = await filterNew(accountId, hashed);
 
+  // Card-payment transfers carry a counterparty_hint (e.g. 'isracard') —
+  // resolve it to the user's matching card account for reconciliation.
+  let cardAccounts = null;
+  const resolveCounterparty = async (hint) => {
+    if (!cardAccounts) {
+      const { data } = await supabase
+        .from('accounts')
+        .select('id, name, institution')
+        .eq('user_id', userId)
+        .in('type', ['credit_card', 'payment_app']);
+      cardAccounts = data || [];
+    }
+    const h = String(hint).toLowerCase();
+    return cardAccounts.find((a) =>
+      [a.name, a.institution].filter(Boolean).some((n) => n.toLowerCase().includes(h))
+    )?.id ?? null;
+  };
+
   const prepared = [];
   for (const r of fresh) {
     // eslint-disable-next-line no-await-in-loop
@@ -45,9 +63,13 @@ export async function ingestTransactions({ userId, accountId, accountCurrency, r
       merchant_id: merchant?.id ?? null,
       category_id,
       source,
+      counterparty_account_id: r.counterparty_hint
+        // eslint-disable-next-line no-await-in-loop
+        ? await resolveCounterparty(r.counterparty_hint)
+        : null,
       installment_current: r.installment_current ?? null,
       installment_total: r.installment_total ?? null,
-      notes: r.notes ?? null,
+      notes: r.notes ?? r.reference ? [r.notes, r.reference].filter(Boolean).join(' · ') : null,
       dedup_hash: r.dedup_hash,
     });
   }

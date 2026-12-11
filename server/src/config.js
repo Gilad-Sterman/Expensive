@@ -10,4 +10,5 @@ export const config = {
   port: Number(process.env.PORT || 4000),
   supabaseUrl: process.env.DB_URL,
   supabaseSecret: process.env.SUPABASE_SECRET,
+  openaiKey: process.env.OPENAI_API_KEY || null,
 };

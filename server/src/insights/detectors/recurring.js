@@ -40,10 +40,10 @@ export async function detectRecurring(userId) {
     const cadence = cadenceFor(dates);
     if (!cadence) continue;
 
-    const amounts = list.map((t) => Number(t.amount_base));
+    const amounts = list.map((t) => Math.abs(Number(t.amount_base)));
     const avg = amounts.reduce((a, b) => a + b, 0) / amounts.length;
     const variance = amounts.reduce((s, a) => s + Math.abs(a - avg), 0) / amounts.length;
-    if (variance / avg > 0.2) continue; // too irregular to be a subscription
+    if (avg === 0 || variance / avg > 0.2) continue; // too irregular to be a subscription
 
     const name = list[0].merchants?.display_name || 'Unknown';
     const nextExpected = new Date(dates[dates.length - 1]);
