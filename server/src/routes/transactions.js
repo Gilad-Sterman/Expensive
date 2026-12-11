@@ -61,7 +61,7 @@ router.post('/', async (req, res, next) => {
       counterparty_account_id: counterparty_account_id || null,
       source: 'manual',
       notes: notes || null,
-      dedup_hash: `${hashBase(account_id, { date, amount, description: merchant })}:manual:${Date.now()}`,
+      dedup_hash: `${hashBase(account_id, { date, amount_base: amount, description: merchant })}:manual:${Date.now()}`,
     };
     const { data, error } = await supabase.from('transactions').insert(row).select().single();
     if (error) throw error;

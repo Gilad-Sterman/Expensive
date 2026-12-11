@@ -4,11 +4,15 @@ import { api } from '../api/client.js';
 import { fetchAccounts } from '../store/dataSlice.js';
 import EmptyState from '../components/EmptyState.jsx';
 
+const NEW_ACCOUNT = '__new__';
+
 export default function ImportCenter() {
   const dispatch = useDispatch();
   const accounts = useSelector((s) => s.data.accounts);
   const [imports, setImports] = useState([]);
   const [accountId, setAccountId] = useState('');
+  const [newName, setNewName] = useState('');
+  const [newType, setNewType] = useState('credit_card');
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
@@ -20,9 +24,15 @@ export default function ImportCenter() {
     setBusy(true);
     setMsg(null);
     try {
+      let id = accountId;
+      if (id === NEW_ACCOUNT) {
+        const { data } = await api.post('/accounts', { name: newName, type: newType });
+        id = data.data.id;
+        dispatch(fetchAccounts());
+      }
       const form = new FormData();
       form.append('file', file);
-      form.append('account_id', accountId);
+      form.append('account_id', id);
       const { data } = await api.post('/imports', form);
       setMsg(`Imported ${data.data.inserted} transactions (${data.data.skipped} duplicates skipped)`);
       setFile(null);
@@ -35,7 +45,7 @@ export default function ImportCenter() {
     }
   };
 
-  const importable = accounts.filter((a) => a.type !== 'cash');
+  const canUpload = file && accountId && (accountId !== NEW_ACCOUNT || newName.trim()) && !busy;
 
   return (
     <div className="screen">
@@ -46,13 +56,36 @@ export default function ImportCenter() {
 
       <div className="card import-form">
         <h3>Upload a statement</h3>
-        <p className="muted">CSV or Excel export from your card app — card statements give per-transaction detail, bank statements cover income and direct debits.</p>
+        <p className="muted">
+          Export a CSV / Excel / PDF from your card app. Card statements give
+          per-transaction detail; bank statements cover income and direct debits.
+        </p>
+
+        <label className="field-label">Which account does this statement belong to?</label>
         <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
-          <option value="">Choose account…</option>
-          {importable.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.type})</option>)}
+          <option value="">Choose an account…</option>
+          {accounts.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.type.replace('_', ' ')})</option>)}
+          <option value={NEW_ACCOUNT}>+ New account…</option>
         </select>
-        <input type="file" accept=".csv,.xlsx,.xls,.ofx,.txt" onChange={(e) => setFile(e.target.files[0])} />
-        <button type="button" className="btn btn--primary" disabled={!file || !accountId || busy} onClick={upload}>
+
+        {accountId === NEW_ACCOUNT && (
+          <div className="import-form__new">
+            <input
+              type="text"
+              placeholder="Name it (e.g. Max •3326, Isracard •4522)"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+            />
+            <select value={newType} onChange={(e) => setNewType(e.target.value)}>
+              <option value="credit_card">Credit card</option>
+              <option value="bank">Bank account</option>
+              <option value="payment_app">Payment app</option>
+            </select>
+          </div>
+        )}
+
+        <input type="file" accept=".csv,.xlsx,.xls,.pdf,.ofx,.txt" onChange={(e) => setFile(e.target.files[0])} />
+        <button type="button" className="btn btn--primary" disabled={!canUpload} onClick={upload}>
           {busy ? 'Importing…' : 'Import'}
         </button>
         {msg && <p className="form-note">{msg}</p>}

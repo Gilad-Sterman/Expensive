@@ -79,16 +79,18 @@ export function mapRows(headers, rows) {
     } else {
       const raw = parseAmount(r[amtCol]);
       if (raw == null) continue;
-      amount = Math.abs(raw);
       const typeVal = String(r[typeCol] ?? '');
-      if (raw < 0 || /credit|refund|זיכוי|החזר/i.test(typeVal)) kind = 'income';
+      // Negative amounts stay signed — they reduce spend (refund), not income.
+      amount = raw;
+      if (/הכנסה|deposit|salary/i.test(typeVal)) kind = 'income';
     }
 
     const inst = installCol && String(r[installCol] ?? '').match(/(\d+)\s*(?:\/|מתוך|of)\s*(\d+)/);
     out.push({
       date,
       description,
-      amount,
+      amount_original: amount,
+      amount_base: amount,
       currency: curCol ? String(r[curCol]).trim().toUpperCase() : undefined,
       kind,
       installment_current: inst ? Number(inst[1]) : null,

@@ -7,8 +7,15 @@ function normDesc(s) {
 
 // Base hash identifies "the same charge" — identical repeats (same coffee twice
 // in one day) share it; disambiguation happens via the :ordinal suffix.
+// card_last4 separates identical charges on different physical cards.
 export function hashBase(accountId, row) {
-  const key = [accountId, row.date, Number(row.amount).toFixed(2), normDesc(row.description)].join('|');
+  const key = [
+    accountId,
+    row.date,
+    Number(row.amount_base ?? row.amount).toFixed(2),
+    normDesc(row.description),
+    row.card_last4 || '',
+  ].join('|');
   return crypto.createHash('sha256').update(key).digest('hex').slice(0, 32);
 }
 

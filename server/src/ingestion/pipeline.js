@@ -1,14 +1,26 @@
 import { supabase } from '../db.js';
 import { hashBase, filterNew } from './dedupe.js';
 import { normalizeMerchant } from './normalize.js';
-import { categorize } from './categorize.js';
+import { categorize, categoryIdByName } from './categorize.js';
 
-// Source-agnostic ingestion: rows are NormalizedTransactions
-// { date: 'YYYY-MM-DD', description, amount (>0), currency, kind?, installment_current?, installment_total? }
+// Source-agnostic ingestion. Rows are NormalizedTransactions:
+// { date, description, amount_original, amount_base, currency, kind,
+//   installment_current?, installment_total?, category_name?, card_last4?,
+//   recurring_hint?, notes? }
+// Amounts stay SIGNED — refunds are negative expenses, not income.
 export async function ingestTransactions({ userId, accountId, accountCurrency, rows, source }) {
   const hashed = rows
-    .filter((r) => r.date && Number.isFinite(Number(r.amount)) && Number(r.amount) !== 0)
-    .map((r) => ({ ...r, amount: Math.abs(Number(r.amount)), _baseHash: hashBase(accountId, r) }));
+    .filter((r) => r.date && Number.isFinite(Number(r.amount_base ?? r.amount_original)))
+    .map((r) => {
+      const base = Number(r.amount_base ?? r.amount_original);
+      const normalized = {
+        ...r,
+        amount_base: base,
+        amount_original: Number(r.amount_original ?? base),
+        currency: r.currency || accountCurrency || 'USD',
+      };
+      return { ...normalized, _baseHash: hashBase(accountId, normalized) };
+    });
 
   const fresh = await filterNew(accountId, hashed);
 
@@ -17,14 +29,17 @@ export async function ingestTransactions({ userId, accountId, accountCurrency, r
     // eslint-disable-next-line no-await-in-loop
     const merchant = await normalizeMerchant(r.description);
     // eslint-disable-next-line no-await-in-loop
-    const category_id = await categorize({ userId, merchantId: merchant?.id, description: r.description });
+    const category_id = r.category_name
+      ? (await categoryIdByName(r.category_name))
+        ?? await categorize({ userId, merchantId: merchant?.id, description: r.description })
+      : await categorize({ userId, merchantId: merchant?.id, description: r.description });
     prepared.push({
       user_id: userId,
       account_id: accountId,
       date: r.date,
-      amount_original: r.amount,
-      currency: r.currency || accountCurrency || 'USD',
-      amount_base: r.amount, // TODO: FX-convert via exchange_rates when currency != base
+      amount_original: r.amount_original,
+      currency: r.currency,
+      amount_base: r.amount_base,
       kind: r.kind || 'expense',
       merchant_raw: r.description,
       merchant_id: merchant?.id ?? null,
@@ -32,6 +47,7 @@ export async function ingestTransactions({ userId, accountId, accountCurrency, r
       source,
       installment_current: r.installment_current ?? null,
       installment_total: r.installment_total ?? null,
+      notes: r.notes ?? null,
       dedup_hash: r.dedup_hash,
     });
   }

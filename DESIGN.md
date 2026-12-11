@@ -73,8 +73,19 @@ source → adapter → NormalizedTransaction[]
 ```
 
 Statement parsing = **parser registry**: detect file signature → header
-fingerprint → per-bank parser → generic column-mapper UI → AI fallback.
-Formats needed: Isracard, Max, Cal (XLSX); Chase/Amex-style CSV; generic.
+fingerprint → per-issuer parser → generic column-mapper UI → AI fallback.
+
+Built so far:
+- **Max XLSX** (`adapters/max.js`) — multi-sheet, exact Hebrew columns,
+  installments (תשלום N מתוך M) + הוראת קבע flags from notes, charged vs
+  original currency amounts, per-card last4, Max category → ours mapping
+- **Isracard PDF** (`adapters/isracardPdf.js`) — text-layer parsing of the
+  flattened RTL layout; foreign + shekel sections, ATM fees as separate
+  expense rows; USD/EUR original amounts + ILS charged
+- **Generic** (`adapters/columnMap.js`) — heuristic CSV/XLSX column mapping
+
+Signed amounts: refunds are negative expenses, never income.
+ATM-fee / conversion-fee handling noted per format.
 
 ## Insight engine
 
